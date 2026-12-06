@@ -15,6 +15,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ApplicationFactory {
 
@@ -79,6 +82,14 @@ public class ApplicationFactory {
 
             field.setAccessible(true);
             field.set(application, context);
+
+            if (application.getClass().isAnnotationPresent(EnableInitializer.class)) {
+                for (Method method : application.getClass().getDeclaredMethods()) {
+                    if (method.isAnnotationPresent(Initializer.class)) {
+                        method.invoke(application);
+                    }
+                }
+            }
 
             return application;
         } catch (Throwable throwable) {
